@@ -13,7 +13,7 @@ import os
 import re
 
 from utils import doc_utils as du
-from utils.file_utils import WORD_EXT, collect_files
+from utils.file_utils import cleanup, collect_word
 from utils.path_utils import safe_name
 
 META = {
@@ -478,11 +478,16 @@ def _uniq(dst):
 
 
 def run_task(inputs, output_dir, params, ctx):
-    files = collect_files(inputs, WORD_EXT)
-    if not files:
-        ctx.warn("没有找到 docx 文件")
-        return {"success_count": 0, "fail_count": 0, "output_files": [], "log_messages": []}
+    tmps = []
+    try:
+        # 一个都找不到就抛错并说明原因，不能静默返回「成功 0」
+        files, tmps = collect_word(inputs, ctx=ctx)
+        return _work(files, output_dir, params, ctx)
+    finally:
+        cleanup(tmps)
 
+
+def _work(files, output_dir, params, ctx):
     fields = _fields_of(params)
     fmt = (params.get("fmt") or "xlsx").lower()
     per_file = bool(params.get("per_file", False))

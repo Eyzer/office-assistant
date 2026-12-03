@@ -264,9 +264,24 @@ class RunTaskTest(unittest.TestCase):
         self.assertIn("乙", names)
 
     def test_empty_dir_reports(self):
-        r = m.run_task([self.src], self.out, {"wanted": "姓名"}, self._ctx())
-        self.assertEqual(r["success_count"], 0)
-        self.assertEqual(r["output_files"], [])
+        """空目录必须报错并说清原因，不能返回「成功 0」让用户以为跑完了。"""
+        with self.assertRaises(ValueError) as cm:
+            m.run_task([self.src], self.out, {"wanted": "姓名"}, self._ctx())
+        msg = str(cm.exception)
+        self.assertIn("没有找到可处理的", msg)
+        self.assertIn("实际扫到", msg)
+
+    def test_wrong_ext_reports(self):
+        """目录里只有 pdf 时，错误消息要说出实际扫到了什么后缀。"""
+        import os
+        d = os.path.join(self.out, "pdfonly")
+        os.makedirs(d, exist_ok=True)
+        for n in ("a.pdf", "b.pdf"):
+            with open(os.path.join(d, n), "wb") as f:
+                f.write(b"%PDF-1.4\n")
+        with self.assertRaises(ValueError) as cm:
+            m.run_task([d], self.out, {"wanted": "姓名"}, self._ctx())
+        self.assertIn(".pdf 2 个", str(cm.exception))
 
 
 if __name__ == "__main__":

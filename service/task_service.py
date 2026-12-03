@@ -18,6 +18,7 @@ TOOLS_DIR = os.path.join(BASE, "tools")
 TOOL_GROUPS = ("common", "excel", "word")
 
 _registry = None
+_failed = {}
 _lock = threading.Lock()
 _tasks = {}
 
@@ -63,12 +64,17 @@ class CancelledError(Exception):
 
 
 def discover(force=False):
-    """扫描 tools/<group>/*.py，加载 META 与 run_task。"""
+    """扫描 tools/<group>/*.py，加载 META 与 run_task。
+
+    导入失败不再静默跳过：记进 _failed，前端能看到「某功能因缺依赖未加载」，
+    否则用户只会看到功能凭空消失，完全无从下手。
+    """
     global _registry
     with _lock:
         if _registry is not None and not force:
             return _registry
         reg = {}
+        _failed.clear()
         for group in TOOL_GROUPS:
             gdir = os.path.join(TOOLS_DIR, group)
             if not os.path.isdir(gdir):
@@ -79,11 +85,13 @@ def discover(force=False):
                 mod_name = f"tools.{group}.{fn[:-3]}"
                 try:
                     mod = importlib.import_module(mod_name)
-                except Exception:
+                except Exception as exc:
+                    _failed[mod_name.split(".")[-1]] = _reason(exc)
                     continue
                 meta = getattr(mod, "META", None)
                 run = getattr(mod, "run_task", None)
                 if not meta or not callable(run):
+                    _failed[fn[:-3]] = "缺少 META 或 run_task"
                     continue
                 key = meta.get("id") or fn[:-3]
                 reg[key] = {
@@ -97,6 +105,24 @@ def discover(force=False):
                 }
         _registry = reg
         return reg
+
+
+def _reason(exc):
+    """把导入异常压成一句人话，重点是缺哪个模块。"""
+    from utils.deps import KNOWN
+    name = getattr(exc, "name", "") or ""
+    if name in KNOWN:
+        return "缺少依赖 %s" % KNOWN[name][0]
+    if name:
+        return "缺少依赖 %s" % name
+    txt = str(exc).strip().splitlines()
+    return (txt[0] if txt else type(exc).__name__)[:120]
+
+
+def import_failures():
+    """未加载成功的工具：{模块名: 原因}。"""
+    discover()
+    return dict(_failed)
 
 
 def tool_list():

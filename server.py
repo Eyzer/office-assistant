@@ -692,7 +692,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _api_get(self, path, query):
         if path == "/api/tools":
-            return self._json({"ok": True, "tools": task_service.tool_list()})
+            return self._json({"ok": True, "tools": task_service.tool_list(),
+                               "failed": task_service.import_failures()})
         if path == "/api/task":
             tid = query.get("id", [""])[0]
             t = task_service.get(tid)
@@ -722,6 +723,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/deps":
             from utils import deps
             return self._json({"ok": True, "deps": deps.report(),
+                               "failed_tools": task_service.import_failures(),
                                "upload_dir": UPLOAD_DIR,
                                "api_version": API_VERSION,
                                "version": app_info.VERSION})

@@ -43,6 +43,17 @@ for mod, cn in REQUIRED + OPTIONAL:
 if any(m[2] for m in missing):
     ok = False
 
+# .doc/.wps 老格式要靠 LibreOffice 转 docx，它不在就只处理 .docx
+try:
+    from utils.doc_convert import find_converter
+    conv = find_converter()
+except Exception:
+    conv = None
+if conv:
+    print("%-14s %-12s %s" % ("LibreOffice", "可选", conv))
+else:
+    print("%-14s %-12s 缺失（.doc/.wps 无法处理，.docx 不受影响）" % ("LibreOffice", "可选"))
+
 # 离线包能不能补上本机缺的
 root = os.path.join(os.path.abspath("."), "offline-deps", "wheels")
 combo = "py%d%d-%s" % (sys.version_info[0], sys.version_info[1], platform.machine())

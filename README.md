@@ -66,7 +66,7 @@ python main.py --version       :: 看版本与作者
 | `office-assistant-linux-<版本>.tar.gz` | 只要程序，依赖自己装（有 apt 源或能联网时用） |
 
 ```bash
-tar xzf office-assistant-intranet-aarch64-1.3.3.tar.gz
+tar xzf office-assistant-intranet-aarch64-1.3.4.tar.gz
 cd office-assistant
 python3 offline-deps/install-deps.py     # 离线装依赖，输出「结论：就绪」
 sh check.sh                              # 环境自检
@@ -83,7 +83,7 @@ sh start.sh --host 0.0.0.0 --port 8765   # 供局域网访问
 > Release 里只提供压缩包。deb 需要在 arm64 环境自行构建（见下方「打包 deb」），构建产物为 `office-assistant_<版本>_arm64.deb`。
 
 ```bash
-sudo dpkg -i office-assistant_1.3.3_arm64.deb
+sudo dpkg -i office-assistant_1.3.4_arm64.deb
 sudo apt-get -f install          # 缺依赖时补齐
 office-assistant                # 启动，自动打开浏览器
 ```
@@ -142,7 +142,9 @@ python3 main.py --version        # 看版本与作者
 
 参数：① 要提取的字段（逗号分隔，留空=内置 25 项全抓）；② 额外字段（词典里没有的标签，按字面匹配）；输出格式 xlsx/csv；是否每份另存明细。
 
-**限制**：只认 docx（`.doc` 先另存为 docx）；扫描件/图片表格抓不到（没有文字层）；值是左、标签在右的反向布局不支持。
+**限制**：扫描件/图片表格抓不到（没有文字层）；值是左、标签在右的反向布局不支持。
+
+**老格式**：`.doc` / `.wps` / `.rtf` 装了 LibreOffice 会自动转一次再抓（不需要手动另存）。没装会直接报错告诉你装什么，不会静默跳过。麒麟上如果只有 WPS，它没有命令行转换接口，需要手动「另存为 .docx」。
 
 ## 功能清单
 
@@ -286,7 +288,7 @@ python samples/make_samples.py                        # 重新生成样例
 - 邮箱：eyzer@qq.com
 - 主页：https://github.com/Eyzer
 - 许可：MIT
-- 当前版本：1.3.3（`python3 main.py --version` 可查）
+- 当前版本：1.3.4（`python3 main.py --version` 可查）
 
 界面右上角「关于」里能看到同一份信息与第三方组件清单。本程序只在 127.0.0.1 上开服务，不联网、不上传文件。
 
@@ -295,6 +297,7 @@ python samples/make_samples.py                        # 重新生成样例
 - `.et` 不直接支持：LibreOffice 预转有损，建议先另存为 xlsx
 - 打开密码、单元格加密：需 Office 环境，不做
 - 转 PDF 依赖 LibreOffice；PDF 转图片依赖 poppler-utils；农历依赖 lunardate
+- `.doc` / `.wps` 自动转换依赖 LibreOffice（`sudo apt install libreoffice-writer`）。WPS 没有命令行转换接口，装了也帮不上，只能手动另存为 docx
 - 依赖 Office 宿主的功能不做：透视表刷新、PQ 刷新、多簿群控、脚本管理器、AI 翻译、OCR、发票识别、录屏
 - 按页操作基于手动分页符，无分页符的文档按整篇处理
 - openpyxl 读写会丢图片/图表/条件格式的部分属性；图片导出走 zip 底层解包，不受影响

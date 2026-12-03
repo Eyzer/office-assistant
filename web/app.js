@@ -238,6 +238,16 @@ async function loadTools() {
     return;
   }
   state.tools = r.tools || [];
+  const failed = Object.keys(r.failed || {});
+  if (failed.length) {
+    const first = r.failed[failed[0]];
+    showBanner(
+      "有 " + failed.length + " 个功能因缺少依赖未加载（" +
+      failed.slice(0, 3).join("、") + (failed.length > 3 ? " 等" : "") +
+      "：" + first + "）。装对应系统包，或把 wheel 解包到 vendor/ 后重启。"
+    );
+    log("未加载的功能：" + failed.join("、") + "（" + first + "）", "warn");
+  }
   renderHome();
   route(false);
 }
