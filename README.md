@@ -66,7 +66,7 @@ python main.py --version       :: 看版本与作者
 | `office-assistant-linux-<版本>.tar.gz` | 只要程序，依赖自己装（有 apt 源或能联网时用） |
 
 ```bash
-tar xzf office-assistant-intranet-aarch64-1.3.4.tar.gz
+tar xzf office-assistant-intranet-aarch64-1.3.5.tar.gz
 cd office-assistant
 python3 offline-deps/install-deps.py     # 离线装依赖，输出「结论：就绪」
 sh check.sh                              # 环境自检
@@ -83,7 +83,7 @@ sh start.sh --host 0.0.0.0 --port 8765   # 供局域网访问
 > Release 里只提供压缩包。deb 需要在 arm64 环境自行构建（见下方「打包 deb」），构建产物为 `office-assistant_<版本>_arm64.deb`。
 
 ```bash
-sudo dpkg -i office-assistant_1.3.4_arm64.deb
+sudo dpkg -i office-assistant_1.3.5_arm64.deb
 sudo apt-get -f install          # 缺依赖时补齐
 office-assistant                # 启动，自动打开浏览器
 ```
@@ -288,7 +288,7 @@ python samples/make_samples.py                        # 重新生成样例
 - 邮箱：eyzer@qq.com
 - 主页：https://github.com/Eyzer
 - 许可：MIT
-- 当前版本：1.3.4（`python3 main.py --version` 可查）
+- 当前版本：1.3.5（`python3 main.py --version` 可查）
 
 界面右上角「关于」里能看到同一份信息与第三方组件清单。本程序只在 127.0.0.1 上开服务，不联网、不上传文件。
 

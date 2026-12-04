@@ -174,6 +174,10 @@ def start(tool_id, inputs, output_dir, params=None):
 
 def _run(task, fn, inputs, output_dir, params, cancel_event):
     ctx = Ctx(task, cancel_event)
+    # 入口统一归一化：前端/用户可能给 Windows 风格的反斜杠路径，
+    # 在 Linux 上会被当成相对路径，所有工具都会「文件不存在」。
+    from utils.file_utils import norm_path
+    inputs = [q for q in (norm_path(p) for p in (inputs or ())) if q]
     task["status"] = "运行中"
     ensure_dir(output_dir)
     dry = bool(params.pop("__dry_run__", False))

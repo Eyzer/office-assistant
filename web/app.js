@@ -381,7 +381,11 @@ function addPaths(paths, opts) {
   let added = 0;
   (paths || []).forEach((p) => {
     if (!p) return;
-    const n = String(p).replace(/\//g, "\\").replace(/\\+$/, "");
+    // 分隔符保持服务端返回的原样。老代码无条件把 / 换成 \，
+    // 在 Linux 上会把绝对路径变成相对路径，后端一律「路径不存在」。
+    let n = String(p).trim();
+    if (n.length > 1) n = n.replace(/[\\/]+$/, "");
+    if (!n) return;
     if (!state.inputs.includes(n)) {
       state.inputs.push(n);
       added++;

@@ -13,11 +13,31 @@ def _is_temp(name):
     return name.startswith("~$") or name.startswith(".")
 
 
+def norm_path(p):
+    """把前端/用户传来的路径还原成平台原生形态。
+
+    前端老版本会把所有 / 换成 \\（那是当 Windows 写的）。在 Linux 上
+    反斜杠不是分隔符，\\home\\a\\b.docx 会被 abspath 当成相对路径，
+    拼到程序目录下变成不存在的怪路径，报「路径不存在」。
+    这里统一还原：POSIX 上反斜杠一律换成 /。
+    """
+    if not p:
+        return ""
+    p = str(p).strip().strip('"').strip("'")
+    if not p:
+        return ""
+    p = p.replace("\r", "").replace("\n", "")
+    if os.sep == "/" and "\\" in p:
+        p = p.replace("\\", "/")
+    return os.path.normpath(p)
+
+
 def ext_stats(paths, top=5):
     """统计选中的路径里实际有哪些后缀，用来在报错时告诉用户「你到底选了什么」。"""
     from collections import Counter
     c = Counter()
     for p in paths or ():
+        p = norm_path(p)
         if not p:
             continue
         p = os.path.abspath(p)
@@ -39,11 +59,12 @@ def describe_targets(paths):
     """把选中的路径本身描述出来，帮用户判断是不是选到了空文件夹。"""
     got = []
     for p in paths or ():
+        p = norm_path(p)
         if not p:
             continue
         p = os.path.abspath(p)
         if os.path.isdir(p):
-            got.append("目录 " + os.path.basename(p.rstrip(os.sep)) + "/")
+            got.append("目录 " + (os.path.basename(p.rstrip(os.sep)) or p) + "/")
         elif os.path.isfile(p):
             got.append("文件 " + os.path.basename(p))
         else:
@@ -56,6 +77,7 @@ def collect_files(paths, exts=None):
     out = []
     exts = {e.lower() for e in exts} if exts else None
     for p in paths:
+        p = norm_path(p)
         if not p:
             continue
         p = os.path.abspath(p)
