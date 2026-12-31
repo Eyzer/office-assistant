@@ -70,6 +70,7 @@ if ! deps_ok; then
     echo "  2) 有安装源时：sudo apt install python3-openpyxl python3-docx" >&2
     echo "" >&2
     echo "本机情况：$("$PY" -c 'import platform,sys;print(sys.version.split()[0], platform.machine())')" >&2
+    echo "排故：在本目录执行 sh diagnose.sh，生成 诊断报告.txt，把它发给开发者。" >&2
     exit 1
 fi
 

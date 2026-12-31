@@ -3,7 +3,7 @@
 ## 一、解压
 
 ```sh
-tar xzf office-assistant-intranet-aarch64-1.3.5.tar.gz
+tar xzf office-assistant-intranet-aarch64-1.3.6.tar.gz
 cd office-assistant
 ```
 

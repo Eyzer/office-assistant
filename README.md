@@ -66,7 +66,7 @@ python main.py --version       :: 看版本与作者
 | `office-assistant-linux-<版本>.tar.gz` | 只要程序，依赖自己装（有 apt 源或能联网时用） |
 
 ```bash
-tar xzf office-assistant-intranet-aarch64-1.3.5.tar.gz
+tar xzf office-assistant-intranet-aarch64-1.3.6.tar.gz
 cd office-assistant
 python3 offline-deps/install-deps.py     # 离线装依赖，输出「结论：就绪」
 sh check.sh                              # 环境自检
@@ -83,7 +83,7 @@ sh start.sh --host 0.0.0.0 --port 8765   # 供局域网访问
 > Release 里只提供压缩包。deb 需要在 arm64 环境自行构建（见下方「打包 deb」），构建产物为 `office-assistant_<版本>_arm64.deb`。
 
 ```bash
-sudo dpkg -i office-assistant_1.3.5_arm64.deb
+sudo dpkg -i office-assistant_1.3.6_arm64.deb
 sudo apt-get -f install          # 缺依赖时补齐
 office-assistant                # 启动，自动打开浏览器
 ```
@@ -281,6 +281,35 @@ python samples/make_samples.py                        # 重新生成样例
 
 改名字 / 版本 / 作者：只动 `version.py`。前端占位符 `%%APP_NAME%%` 等由 `server.py` 在返回 index.html 时替换，deb 的 Version/Maintainer 由 `build-deb.sh` 从同一文件读。
 
+## 出问题了怎么办（排故）
+
+一条命令生成排故报告：
+
+```sh
+sh diagnose.sh
+```
+
+它会自动检查并逐项给结论：
+
+1. 系统、架构、glibc、Python 版本、目录是否可写、磁盘空间
+2. 代码版本、前端脚本是不是旧版本、关键文件是否齐全
+3. 9 个第三方依赖装没装、内置离线包跟本机 Python/架构对不对得上
+4. 93 个工具注册成功几个、失败原因是什么
+5. 造一份样例 docx 直跑一次「人员信息提取」，看能不能出结果
+6. 起一个临时 HTTP 服务，ping 一下接口
+7. 最近 3 次任务日志
+
+结果打到屏幕，同时保存为程序目录下的 `诊断报告.txt`。**把这个文件发给开发者即可定位，不需要懂技术。**
+
+常见现象对照：
+
+| 现象 | 先做什么 |
+|---|---|
+| 跑 `./start.sh` 报「依赖仍然缺失」或闪退 | 看上面打印的「本机情况」，跑 `sh check.sh`；内网机执行 `python3 offline-deps/install-deps.py` |
+| 页面能开，点按钮没反应或数据不对 | 先 Ctrl+F5 强刷页面；还不行跑 `sh diagnose.sh` |
+| 导入文件后任务失败 | 看任务日志里的那行「错误」；诊断报告第 7 节会带上最近 3 次日志 |
+| 怀疑还跑着旧版本 | `python3 main.py --version` 看版本号，对不上就重新解压新包 |
+
 ## 关于
 
 - 名称：office办公助手
@@ -288,7 +317,7 @@ python samples/make_samples.py                        # 重新生成样例
 - 邮箱：eyzer@qq.com
 - 主页：https://github.com/Eyzer
 - 许可：MIT
-- 当前版本：1.3.5（`python3 main.py --version` 可查）
+- 当前版本：1.3.6（`python3 main.py --version` 可查）
 
 界面右上角「关于」里能看到同一份信息与第三方组件清单。本程序只在 127.0.0.1 上开服务，不联网、不上传文件。
 

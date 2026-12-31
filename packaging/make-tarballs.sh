@@ -46,7 +46,8 @@ fix_eol() {
                 sed -i 's/\r$//' "$f"
             fi
         done
-    chmod +x "$root/start.sh" "$root/check.sh" "$root/offline-deps/install-deps.py" 2>/dev/null || true
+    chmod +x "$root/start.sh" "$root/check.sh" "$root/diagnose.sh" \
+        "$root/offline-deps/install-deps.py" 2>/dev/null || true
 }
 
 pack() {
